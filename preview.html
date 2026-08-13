@@ -1,0 +1,578 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Navbar Preview</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin:0; padding:0; font-family:'Inter', 'Segoe UI', system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif; background:#faf9fc; color:#0b1120; }
+
+  nav.brandnav {
+    position: sticky; top:0; z-index:50;
+    background: linear-gradient(135deg,#0b1120 0%,#0f2e2e 55%,#164e63 100%);
+    box-shadow: 0 4px 20px rgba(0,0,0,.3);
+  }
+  .accent-strip { height:3px; width:100%; background:linear-gradient(90deg,#10b981 0%,#14b8a6 50%,#0ea5e9 100%); opacity:.85; }
+  .inner { max-width:80rem; margin:0 auto; display:flex; align-items:center; justify-content:space-between; height:4.5rem; padding:0 1.5rem; }
+  .logo { display:inline-flex; align-items:center; text-decoration:none; transition: transform .3s ease; }
+  .logo:hover { transform: scale(1.05); }
+  .logo-badge { display:block; height:2.1rem; width:auto; object-fit:contain; }
+
+  .desktop-links { display:none; align-items:center; gap:.35rem; }
+  .link { position:relative; padding:.55rem 1rem; border-radius:999px; font-size:.875rem; font-weight:500; letter-spacing:.01em; color:#cbd5e1; text-decoration:none; transition:.2s; }
+  .link:hover { background:rgba(255,255,255,.1); color:#fff; }
+  .link.active { background:rgba(255,255,255,.1); color:#fff; font-weight:600; }
+  .link span.underline { position:absolute; left:1rem; right:1rem; bottom:.3rem; height:2px; border-radius:999px;
+    background:linear-gradient(90deg,#10b981,#14b8a6,#0ea5e9); transform:scaleX(0); transform-origin:left; transition:transform .3s ease; }
+  .link:hover span.underline, .link.active span.underline { transform:scaleX(1); }
+
+  .cta { position:relative; overflow:hidden; margin-left:.75rem; border-radius:999px; padding:.75rem 1.5rem; font-size:.75rem; font-weight:800; text-transform:uppercase; letter-spacing:.06em;
+    background:linear-gradient(90deg,#10b981 0%,#14b8a6 50%,#0ea5e9 100%); color:#fff; text-decoration:none;
+    display:inline-flex; align-items:center; gap:.5rem;
+    box-shadow:0 4px 20px rgba(20,184,166,.45); transition:transform .2s ease, box-shadow .2s ease; }
+  .cta:hover { transform:scale(1.05); box-shadow:0 6px 28px rgba(20,184,166,.6); }
+  .cta .arrow { transition:transform .2s ease; }
+  .cta:hover .arrow { transform:translateX(3px); }
+  .cta .shine { position:absolute; top:0; bottom:0; left:-50%; width:33%; background:rgba(255,255,255,.3); transform:skewX(-12deg); transition:transform .7s ease; }
+  .cta:hover .shine { transform:translateX(420%) skewX(-12deg); }
+
+  .burger { position:relative; width:2.5rem; height:2.5rem; border:none; background:transparent; cursor:pointer; display:flex; align-items:center; justify-content:center; }
+  .burger span { position:absolute; width:1.5rem; height:2px; border-radius:999px; background:#fff; transition:.3s; }
+  .burger span:nth-child(1){ transform:translateY(-8px); }
+  .burger span:nth-child(3){ transform:translateY(8px); }
+  .burger.open span:nth-child(1){ transform:rotate(45deg); }
+  .burger.open span:nth-child(2){ opacity:0; }
+  .burger.open span:nth-child(3){ transform:rotate(-45deg); }
+
+  .mobile-panel { max-height:0; overflow:hidden; background:rgba(11,17,32,.97); backdrop-filter:blur(6px); transition:max-height .3s ease-in-out; }
+  .mobile-panel.open { max-height:28rem; }
+  .mobile-links { display:flex; flex-direction:column; gap:.25rem; padding:.75rem 1rem 1rem; }
+  .mobile-link { border-radius:.5rem; padding:.65rem .85rem; font-size:.9rem; font-weight:500; letter-spacing:.01em; color:#cbd5e1; text-decoration:none; }
+  .mobile-link:hover { background:rgba(255,255,255,.1); color:#fff; }
+  .mobile-cta { margin-top:.5rem; text-align:center; border-radius:999px; padding:.85rem 1rem; font-weight:800; font-size:.75rem; text-transform:uppercase; letter-spacing:.06em; color:#fff;
+    display:flex; align-items:center; justify-content:center; gap:.5rem;
+    background:linear-gradient(90deg,#10b981 0%,#14b8a6 50%,#0ea5e9 100%); text-decoration:none; box-shadow:0 4px 20px rgba(20,184,166,.45); }
+
+  /* ---- Hero carousel ---- */
+  /* Fills exactly the viewport below the sticky navbar (4.5rem row + 3px
+     accent strip = 75px), so the hero reads as a true "full screen" hero
+     on load instead of overshooting by the navbar's height. */
+  .hero-section { position:relative; overflow:hidden; min-height:calc(100vh - 75px); display:flex; align-items:center;
+    background: linear-gradient(135deg,#0b1120 0%,#0f2e2e 55%,#164e63 100%); }
+  .hero-blob { position:absolute; border-radius:999px; filter:blur(90px); pointer-events:none; transition:background-color .7s ease-out; }
+  .hero-blob.b1 { left:-6rem; top:0; width:18rem; height:18rem; }
+  .hero-blob.b2 { right:0; top:25%; width:20rem; height:20rem; }
+  .hero-blob.b3 { bottom:0; left:33%; width:16rem; height:16rem; }
+
+  .hero-icon { position:absolute; pointer-events:none; color:rgba(255,255,255,.25); transition:transform .2s ease-out; }
+  .hero-icon svg { display:block; width:1.6em; height:1.6em; }
+  .hero-icon-float { animation: heroFloat 6s ease-in-out infinite; }
+  @keyframes heroFloat { 0%,100% { transform:translateY(0);} 50% { transform:translateY(-16px);} }
+  .hero-icons-layer { animation: heroIconsFadeIn .6s ease-out both; }
+  @keyframes heroIconsFadeIn { from { opacity:0; } to { opacity:1; } }
+
+  /* Side padding clears the prev/next arrow buttons on narrow viewports
+     (arrows sit ~52-64px from the edge on mobile) so slide text never
+     runs underneath them. */
+  .hero-content { position:relative; z-index:1; max-width:48rem; margin:0 auto; padding:5rem 3.5rem; text-align:center; }
+  .hero-slide { display:none; }
+  .hero-slide.active { display:block; }
+  .hero-kicker { display:inline-block; border-radius:999px; background:rgba(255,255,255,.1); padding:.4rem 1rem;
+    font-size:.75rem; font-weight:600; text-transform:uppercase; letter-spacing:.05em; color:rgba(255,255,255,.8); backdrop-filter:blur(4px); }
+  .hero-slide h1 { font-family:'Poppins', sans-serif; font-size:2rem; font-weight:800; line-height:1.2; color:#fff; margin:1.25rem 0 0; }
+  .hero-slide p { max-width:36rem; margin:1.1rem auto 0; color:#dbe3ea; font-size:1.02rem; line-height:1.65; }
+  .hero-buttons { margin-top:2rem; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:.75rem; }
+  .hero-outline { border-radius:999px; padding:.8rem 1.6rem; font-size:.75rem; font-weight:700; text-transform:uppercase; letter-spacing:.06em;
+    border:1px solid rgba(255,255,255,.35); color:#fff; text-decoration:none; transition:.2s; }
+  .hero-outline:hover { border-color:rgba(255,255,255,.65); background:rgba(255,255,255,.1); }
+
+  .hero-arrow { position:absolute; top:50%; transform:translateY(-50%); z-index:2; width:2.5rem; height:2.5rem; border-radius:999px;
+    border:none; background:rgba(255,255,255,.12); color:#fff; backdrop-filter:blur(4px); cursor:pointer;
+    display:flex; align-items:center; justify-content:center; transition:.2s; }
+  .hero-arrow:hover { background:rgba(255,255,255,.22); transform:translateY(-50%) scale(1.1); }
+  .hero-arrow.prev { left:.85rem; } .hero-arrow.next { right:.85rem; }
+  .hero-arrow svg { width:1.1rem; height:1.1rem; }
+
+  .hero-dots { position:absolute; bottom:1.4rem; left:50%; transform:translateX(-50%); z-index:2; display:flex; gap:.5rem; }
+  .hero-dot { width:.6rem; height:.6rem; border-radius:999px; border:none; background:rgba(255,255,255,.35); cursor:pointer; transition:.3s; padding:0; }
+  .hero-dot:hover { background:rgba(255,255,255,.6); }
+  .hero-dot.active { width:1.7rem; background:linear-gradient(90deg,#10b981,#14b8a6,#0ea5e9); }
+
+  @media (min-width:640px) {
+    .hero-buttons { flex-direction:row; }
+    .hero-content { padding-left:5rem; padding-right:5rem; }
+  }
+  @media (min-width:768px) {
+    .desktop-links { display:flex; }
+    .burger { display:none; }
+    .hero-slide h1 { font-size:2.75rem; }
+    .hero-arrow.prev { left:1.5rem; } .hero-arrow.next { right:1.5rem; }
+  }
+  @media (min-width:1024px) {
+    .hero-slide h1 { font-size:3rem; }
+    .hero-content { padding-left:2rem; padding-right:2rem; }
+  }
+
+  /* ---- Services Showcase (animated spotlight tabs) ---- */
+  .svc-section { position:relative; overflow:hidden; padding:5rem 1rem;
+    background: linear-gradient(135deg,#0b1120 0%,#0f2e2e 55%,#164e63 100%); }
+  .svc-blob { position:absolute; border-radius:999px; filter:blur(100px); pointer-events:none; }
+  .svc-blob.b1 { left:-6rem; top:0; width:18rem; height:18rem; background:rgba(16,185,129,.2); }
+  .svc-blob.b2 { right:0; bottom:0; width:20rem; height:20rem; background:rgba(14,165,233,.2); }
+  .svc-inner { position:relative; max-width:72rem; margin:0 auto; }
+  .svc-header { max-width:42rem; margin:0 auto; text-align:center; }
+  .svc-kicker { display:inline-block; border-radius:999px; background:rgba(255,255,255,.1); padding:.4rem 1rem; font-size:.75rem; font-weight:600; text-transform:uppercase; letter-spacing:.05em; color:rgba(255,255,255,.8); backdrop-filter:blur(4px); }
+  .svc-header h2 { font-family:'Poppins', sans-serif; margin:1rem 0 0; font-size:1.875rem; font-weight:800; letter-spacing:-0.02em; color:#fff; }
+  .svc-header p { margin:1rem 0 0; color:#cbd5e1; font-size:1rem; line-height:1.65; }
+
+  .svc-layout { margin-top:3.5rem; display:flex; flex-direction:column; gap:1rem; }
+  .svc-tabs { display:flex; gap:.5rem; overflow-x:auto; padding-bottom:.5rem; }
+  .svc-tab { position:relative; flex-shrink:0; display:flex; align-items:center; gap:.75rem; overflow:hidden; border-radius:.75rem;
+    padding:.75rem 1rem; background:transparent; border:none; cursor:pointer; text-align:left; transition:background-color .3s ease; }
+  .svc-tab:hover { background:rgba(255,255,255,.05); }
+  .svc-tab.active { background:rgba(255,255,255,.1); }
+  .svc-tab-bar { display:none; position:absolute; left:0; top:.4rem; bottom:.4rem; width:3px; background:linear-gradient(90deg,#10b981,#14b8a6,#0ea5e9); border-radius:999px; }
+  .svc-tab.active .svc-tab-bar { display:block; }
+  .svc-ring-wrap { position:relative; display:grid; place-items:center; height:2.5rem; width:2.5rem; flex-shrink:0; }
+  .svc-ring-wrap svg { position:absolute; inset:0; transform:rotate(-90deg); }
+  .svc-ring-track { fill:none; stroke:rgba(255,255,255,.15); stroke-width:3; }
+  .svc-ring-progress { fill:none; stroke:url(#svc-ring-gradient); stroke-width:3; stroke-linecap:round;
+    stroke-dasharray:106.8; stroke-dashoffset:106.8; }
+  .svc-tab.active .svc-ring-progress { animation:svcRingFill 4s linear forwards; }
+  @keyframes svcRingFill { from { stroke-dashoffset:106.8; } to { stroke-dashoffset:0; } }
+  .svc-tab-icon { position:relative; font-size:1.1rem; color:rgba(255,255,255,.5); }
+  .svc-tab.active .svc-tab-icon { color:#fff; }
+  .svc-tab-label { white-space:nowrap; font-size:.875rem; font-weight:600; color:rgba(255,255,255,.6); }
+  .svc-tab.active .svc-tab-label { color:#fff; }
+
+  .svc-panel { border-radius:1.5rem; border:1px solid rgba(255,255,255,.1); background:rgba(255,255,255,.04);
+    padding:2rem; backdrop-filter:blur(6px); animation:svcFadeInUp .5s ease-out both; }
+  .svc-panel-icon { display:grid; place-items:center; height:3.5rem; width:3.5rem; border-radius:1rem;
+    background:linear-gradient(90deg,#10b981,#14b8a6,#0ea5e9); color:#fff; font-size:1.4rem;
+    box-shadow:0 4px 20px rgba(20,184,166,.45); animation:svcPopIn .5s cubic-bezier(.34,1.56,.64,1) both; }
+  .svc-panel h3 { font-family:'Poppins', sans-serif; margin:1.5rem 0 0; font-size:1.5rem; font-weight:700; color:#fff; }
+  .svc-panel p { margin:1rem 0 0; max-width:38rem; font-size:1rem; line-height:1.65; color:#cbd5e1; }
+  .svc-chips { margin-top:1.5rem; display:flex; flex-wrap:wrap; gap:.5rem; }
+  .svc-chip { border-radius:999px; border:1px solid rgba(255,255,255,.15); background:rgba(255,255,255,.05);
+    padding:.4rem .9rem; font-size:.75rem; font-weight:500; color:rgba(255,255,255,.8); }
+  .svc-cta { margin-top:2rem; display:inline-flex; align-items:center; gap:.5rem; font-size:.8rem; font-weight:800;
+    text-transform:uppercase; letter-spacing:.05em; color:#2dd4bf; text-decoration:none; transition:color .2s ease; }
+  .svc-cta:hover { color:#fff; }
+  .svc-cta:hover .svc-cta-arrow { transform:translateX(3px); }
+  .svc-cta-arrow { display:inline-block; transition:transform .2s ease; }
+
+  @keyframes svcFadeInUp { from { opacity:0; transform:translateY(14px); } to { opacity:1; transform:translateY(0); } }
+  @keyframes svcPopIn {
+    0% { opacity:0; transform:scale(.6) rotate(-8deg); }
+    60% { opacity:1; transform:scale(1.08) rotate(2deg); }
+    100% { opacity:1; transform:scale(1) rotate(0deg); }
+  }
+
+  @media (min-width:1024px) {
+    .svc-section { padding:5rem 2rem; }
+    .svc-layout { flex-direction:row; align-items:center; gap:2.5rem; }
+    .svc-tabs { flex-direction:column; overflow:visible; padding-bottom:0; flex:0 0 320px; }
+    .svc-tab-bar { display:block; }
+    .svc-panel { flex:1; padding:2.5rem; }
+  }
+</style>
+</head>
+<body>
+  <nav class="brandnav">
+    <div class="inner">
+      <a href="#" class="logo"><img class="logo-badge" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAXoAAABkCAYAAACIC/vPAAAACXBIWXMAAAsTAAALEwEAmpwYAAAGvmlUWHRYTUw6Y29tLmFkb2JlLnhtcAAAAAAAPD94cGFja2V0IGJlZ2luPSLvu78iIGlkPSJXNU0wTXBDZWhpSHpyZVN6TlRjemtjOWQiPz4gPHg6eG1wbWV0YSB4bWxuczp4PSJhZG9iZTpuczptZXRhLyIgeDp4bXB0az0iQWRvYmUgWE1QIENvcmUgNi4wLWMwMDUgNzkuMTY0NTkwLCAyMDIwLzEyLzA5LTExOjU3OjQ0ICAgICAgICAiPiA8cmRmOlJERiB4bWxuczpyZGY9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkvMDIvMjItcmRmLXN5bnRheC1ucyMiPiA8cmRmOkRlc2NyaXB0aW9uIHJkZjphYm91dD0iIiB4bWxuczp4bXA9Imh0dHA6Ly9ucy5hZG9iZS5jb20veGFwLzEuMC8iIHhtbG5zOmRjPSJodHRwOi8vcHVybC5vcmcvZGMvZWxlbWVudHMvMS4xLyIgeG1sbnM6cGhvdG9zaG9wPSJodHRwOi8vbnMuYWRvYmUuY29tL3Bob3Rvc2hvcC8xLjAvIiB4bWxuczp4bXBNTT0iaHR0cDovL25zLmFkb2JlLmNvbS94YXAvMS4wL21tLyIgeG1sbnM6c3RFdnQ9Imh0dHA6Ly9ucy5hZG9iZS5jb20veGFwLzEuMC9zVHlwZS9SZXNvdXJjZUV2ZW50IyIgeG1wOkNyZWF0b3JUb29sPSJBZG9iZSBQaG90b3Nob3AgMjIuMSAoV2luZG93cykiIHhtcDpDcmVhdGVEYXRlPSIyMDI2LTA4LTA5VDAxOjQ4OjU2KzA1OjAwIiB4bXA6TW9kaWZ5RGF0ZT0iMjAyNi0wOC0xM1QyMToyNDoyMiswNTowMCIgeG1wOk1ldGFkYXRhRGF0ZT0iMjAyNi0wOC0xM1QyMToyNDoyMiswNTowMCIgZGM6Zm9ybWF0PSJpbWFnZS9wbmciIHBob3Rvc2hvcDpDb2xvck1vZGU9IjMiIHBob3Rvc2hvcDpJQ0NQcm9maWxlPSJzUkdCIElFQzYxOTY2LTIuMSIgeG1wTU06SW5zdGFuY2VJRD0ieG1wLmlpZDowNzkyYTgxNi0xMTQ5LWEwNDQtYmU3Ni00ZWI1ZGVhNjkyOWEiIHhtcE1NOkRvY3VtZW50SUQ9ImFkb2JlOmRvY2lkOnBob3Rvc2hvcDpiOTVjYTU0MC02Zjk4LWEwNDQtYTE4Zi05OTQ0OWFiMDBmNzUiIHhtcE1NOk9yaWdpbmFsRG9jdW1lbnRJRD0ieG1wLmRpZDpmNzAxNmYyMS0xODUzLWNiNDktYWQxMi04Y2NlMzU2MjUwMmUiPiA8eG1wTU06SGlzdG9yeT4gPHJkZjpTZXE+IDxyZGY6bGkgc3RFdnQ6YWN0aW9uPSJjcmVhdGVkIiBzdEV2dDppbnN0YW5jZUlEPSJ4bXAuaWlkOmY3MDE2ZjIxLTE4NTMtY2I0OS1hZDEyLThjY2UzNTYyNTAyZSIgc3RFdnQ6d2hlbj0iMjAyNi0wOC0wOVQwMTo0ODo1NiswNTowMCIgc3RFdnQ6c29mdHdhcmVBZ2VudD0iQWRvYmUgUGhvdG9zaG9wIDIyLjEgKFdpbmRvd3MpIi8+IDxyZGY6bGkgc3RFdnQ6YWN0aW9uPSJzYXZlZCIgc3RFdnQ6aW5zdGFuY2VJRD0ieG1wLmlpZDo1NWM2MzMzZS1kYmMyLWM5NDQtYjg2Yy1jZjQzMTM4ZTE0OTgiIHN0RXZ0OndoZW49IjIwMjYtMDgtMTNUMjE6MDY6MDYrMDU6MDAiIHN0RXZ0OnNvZnR3YXJlQWdlbnQ9IkFkb2JlIFBob3Rvc2hvcCAyMi4xIChXaW5kb3dzKSIgc3RFdnQ6Y2hhbmdlZD0iLyIvPiA8cmRmOmxpIHN0RXZ0OmFjdGlvbj0ic2F2ZWQiIHN0RXZ0Omluc3RhbmNlSUQ9InhtcC5paWQ6MDc5MmE4MTYtMTE0OS1hMDQ0LWJlNzYtNGViNWRlYTY5MjlhIiBzdEV2dDp3aGVuPSIyMDI2LTA4LTEzVDIxOjI0OjIyKzA1OjAwIiBzdEV2dDpzb2Z0d2FyZUFnZW50PSJBZG9iZSBQaG90b3Nob3AgMjIuMSAoV2luZG93cykiIHN0RXZ0OmNoYW5nZWQ9Ii8iLz4gPC9yZGY6U2VxPiA8L3htcE1NOkhpc3Rvcnk+IDwvcmRmOkRlc2NyaXB0aW9uPiA8L3JkZjpSREY+IDwveDp4bXBtZXRhPiA8P3hwYWNrZXQgZW5kPSJyIj8+Ka3EXAAAHLxJREFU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" alt="digitizepk" /></a>
+      <div class="desktop-links">
+        <a href="#" class="link active">Home<span class="underline"></span></a>
+        <a href="#" class="link">Services<span class="underline"></span></a>
+        <a href="#" class="link">Partners<span class="underline"></span></a>
+        <a href="#" class="link">Projects<span class="underline"></span></a>
+        <a href="#" class="link">Dedicated Resources<span class="underline"></span></a>
+        <a href="#" class="cta"><span class="shine"></span><span>Start a Project</span><span class="arrow">→</span></a>
+      </div>
+      <button class="burger" id="burgerBtn" aria-label="Toggle navigation menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+    <div class="accent-strip"></div>
+    <div class="mobile-panel" id="mobilePanel">
+      <div class="mobile-links">
+        <a href="#" class="mobile-link">Home</a>
+        <a href="#" class="mobile-link">Services</a>
+        <a href="#" class="mobile-link">Partners</a>
+        <a href="#" class="mobile-link">Projects</a>
+        <a href="#" class="mobile-link">Dedicated Resources</a>
+        <a href="#" class="mobile-cta"><span>Start a Project</span><span>→</span></a>
+      </div>
+    </div>
+  </nav>
+
+  <section class="hero-section" id="heroSection">
+    <div class="hero-blob b1"></div>
+    <div class="hero-blob b2"></div>
+    <div class="hero-blob b3"></div>
+
+    <div class="hero-icons-layer" id="heroIconsLayer">
+      <div class="hero-icon" data-depth="26" style="left:8%; top:18%;"><div class="hero-icon-float" style="animation-duration:5.5s;">
+        <svg class="hero-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></svg>
+      </div></div>
+      <div class="hero-icon" data-depth="-22" style="right:10%; top:14%;"><div class="hero-icon-float" style="animation-duration:6.2s;">
+        <svg class="hero-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></svg>
+      </div></div>
+      <div class="hero-icon" data-depth="32" style="left:14%; bottom:20%;"><div class="hero-icon-float" style="animation-duration:7s;">
+        <svg class="hero-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></svg>
+      </div></div>
+      <div class="hero-icon" data-depth="-30" style="right:16%; bottom:26%;"><div class="hero-icon-float" style="animation-duration:5.8s;">
+        <svg class="hero-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></svg>
+      </div></div>
+      <div class="hero-icon" data-depth="18" style="left:45%; top:8%;"><div class="hero-icon-float" style="animation-duration:6.6s;">
+        <svg class="hero-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></svg>
+      </div></div>
+      <div class="hero-icon" data-depth="-20" style="right:38%; bottom:10%;"><div class="hero-icon-float" style="animation-duration:6.9s;">
+        <svg class="hero-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></svg>
+      </div></div>
+    </div>
+
+    <div class="hero-content">
+      <div class="hero-slide active">
+        <span class="hero-kicker">Digital Product Studio</span>
+        <h1>We Build Digital Experiences That Matter</h1>
+        <p>From concept to launch, we design and engineer products that help ambitious teams move faster and stand out.</p>
+        <div class="hero-buttons">
+          <a href="#" class="cta"><span class="shine"></span><span>Start a Project</span><span class="arrow">→</span></a>
+          <a href="#" class="hero-outline">View Our Work</a>
+        </div>
+      </div>
+      <div class="hero-slide">
+        <span class="hero-kicker">Custom Software</span>
+        <h1>Custom Software, Built to Scale</h1>
+        <p>We partner with startups and enterprises alike to build reliable, scalable software tailored to real business needs.</p>
+        <div class="hero-buttons">
+          <a href="#" class="cta"><span class="shine"></span><span>Start a Project</span><span class="arrow">→</span></a>
+          <a href="#" class="hero-outline">Explore Services</a>
+        </div>
+      </div>
+      <div class="hero-slide">
+        <span class="hero-kicker">Partnership &amp; Delivery</span>
+        <h1>Your Vision, Engineered to Perfection</h1>
+        <p>A dedicated team that treats your product like its own — transparent, collaborative, and committed to results.</p>
+        <div class="hero-buttons">
+          <a href="#" class="cta"><span class="shine"></span><span>Start a Project</span><span class="arrow">→</span></a>
+          <a href="#" class="hero-outline">Meet Our Team</a>
+        </div>
+      </div>
+    </div>
+
+    <button class="hero-arrow prev" id="heroPrev" aria-label="Previous slide">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+    </button>
+    <button class="hero-arrow next" id="heroNext" aria-label="Next slide">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+    </button>
+
+    <div class="hero-dots" id="heroDots">
+      <button class="hero-dot active" data-index="0" aria-label="Go to slide 1"></button>
+      <button class="hero-dot" data-index="1" aria-label="Go to slide 2"></button>
+      <button class="hero-dot" data-index="2" aria-label="Go to slide 3"></button>
+    </div>
+  </section>
+
+  <section class="svc-section" id="svcSection">
+    <div class="svc-blob b1"></div>
+    <div class="svc-blob b2"></div>
+    <div class="svc-inner">
+      <div class="svc-header">
+        <span class="svc-kicker">What We Do</span>
+        <h2>Solutions Built Around Your Goals</h2>
+        <p>From first sketch to production support, we cover every stage of building a digital product — so you get one accountable team instead of a patchwork of vendors.</p>
+      </div>
+
+      <div class="svc-layout" id="svcLayout">
+        <div class="svc-tabs" id="svcTabs">
+          <button type="button" class="svc-tab active" data-index="0" aria-label="Web &amp; App Development">
+            <span class="svc-tab-bar"></span>
+            <span class="svc-ring-wrap">
+              <svg viewBox="0 0 40 40"><circle class="svc-ring-track" cx="20" cy="20" r="17"/><circle class="svc-ring-progress" cx="20" cy="20" r="17"/></svg>
+              <svg class="svc-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="1em" height="1em"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+            </span>
+            <span class="svc-tab-label">Web &amp; App Development</span>
+          </button>
+          <button type="button" class="svc-tab" data-index="1" aria-label="UI/UX Design">
+            <span class="svc-tab-bar"></span>
+            <span class="svc-ring-wrap">
+              <svg viewBox="0 0 40 40"><circle class="svc-ring-track" cx="20" cy="20" r="17"/><circle class="svc-ring-progress" cx="20" cy="20" r="17"/></svg>
+              <svg class="svc-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="1em" height="1em"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><path d="M2 2l7.586 7.586"/><circle cx="11" cy="11" r="2"/></svg>
+            </span>
+            <span class="svc-tab-label">UI/UX Design</span>
+          </button>
+          <button type="button" class="svc-tab" data-index="2" aria-label="Custom Software">
+            <span class="svc-tab-bar"></span>
+            <span class="svc-ring-wrap">
+              <svg viewBox="0 0 40 40"><circle class="svc-ring-track" cx="20" cy="20" r="17"/><circle class="svc-ring-progress" cx="20" cy="20" r="17"/></svg>
+              <svg class="svc-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="1em" height="1em"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+            </span>
+            <span class="svc-tab-label">Custom Software</span>
+          </button>
+          <button type="button" class="svc-tab" data-index="3" aria-label="Cloud &amp; DevOps">
+            <span class="svc-tab-bar"></span>
+            <span class="svc-ring-wrap">
+              <svg viewBox="0 0 40 40"><circle class="svc-ring-track" cx="20" cy="20" r="17"/><circle class="svc-ring-progress" cx="20" cy="20" r="17"/></svg>
+              <svg class="svc-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="1em" height="1em"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg>
+            </span>
+            <span class="svc-tab-label">Cloud &amp; DevOps</span>
+          </button>
+          <button type="button" class="svc-tab" data-index="4" aria-label="Digital Strategy">
+            <span class="svc-tab-bar"></span>
+            <span class="svc-ring-wrap">
+              <svg viewBox="0 0 40 40"><circle class="svc-ring-track" cx="20" cy="20" r="17"/><circle class="svc-ring-progress" cx="20" cy="20" r="17"/></svg>
+              <svg class="svc-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="1em" height="1em"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+            </span>
+            <span class="svc-tab-label">Digital Strategy</span>
+          </button>
+          <button type="button" class="svc-tab" data-index="5" aria-label="Ongoing Support">
+            <span class="svc-tab-bar"></span>
+            <span class="svc-ring-wrap">
+              <svg viewBox="0 0 40 40"><circle class="svc-ring-track" cx="20" cy="20" r="17"/><circle class="svc-ring-progress" cx="20" cy="20" r="17"/></svg>
+              <svg class="svc-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="1em" height="1em"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>
+            </span>
+            <span class="svc-tab-label">Ongoing Support</span>
+          </button>
+        </div>
+
+        <div class="svc-panel" id="svcPanel">
+          <!-- populated by JS to match the active tab -->
+        </div>
+      </div>
+    </div>
+
+    <svg width="0" height="0">
+      <defs>
+        <linearGradient id="svc-ring-gradient" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#10b981" />
+          <stop offset="50%" stop-color="#14b8a6" />
+          <stop offset="100%" stop-color="#0ea5e9" />
+        </linearGradient>
+      </defs>
+    </svg>
+  </section>
+
+  <script>
+    const btn = document.getElementById('burgerBtn');
+    const panel = document.getElementById('mobilePanel');
+    btn.addEventListener('click', () => {
+      btn.classList.toggle('open');
+      panel.classList.toggle('open');
+    });
+
+    (function () {
+      // Each slide gets its own 6-icon "cast" (matching the 6 fixed
+      // positions/depths already in the markup) and its own 3-color blob
+      // theme, so every slide feels slightly different from the last.
+      const slideIconSets = [
+        [
+          '<polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/>', // code
+          '<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>', // zap
+          '<polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/>', // trending-up
+          '<path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/>', // cloud
+          '<polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/>', // layers
+          '<rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/><line x1="20" y1="9" x2="23" y2="9"/><line x1="20" y1="14" x2="23" y2="14"/><line x1="1" y1="9" x2="4" y2="9"/><line x1="1" y1="14" x2="4" y2="14"/>', // cpu
+        ],
+        [
+          '<rect x="2" y="2" width="20" height="8" rx="2" ry="2"/><rect x="2" y="14" width="20" height="8" rx="2" ry="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/>', // server
+          '<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/>', // database
+          '<polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/>', // terminal
+          '<line x1="6" y1="3" x2="6" y2="15"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/>', // git-branch
+          '<rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/><line x1="20" y1="9" x2="23" y2="9"/><line x1="20" y1="14" x2="23" y2="14"/><line x1="1" y1="9" x2="4" y2="9"/><line x1="1" y1="14" x2="4" y2="14"/>', // cpu
+          '<path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/>', // box
+        ],
+        [
+          '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>', // users
+          '<path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>', // heart
+          '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>', // target
+          '<circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/>', // award
+          '<path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/>', // thumbs-up
+          '<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>', // star
+        ],
+      ];
+      const slideThemes = [
+        ['rgba(16,185,129,.3)', 'rgba(14,165,233,.25)', 'rgba(20,184,166,.25)'], // studio: emerald / sky / teal
+        ['rgba(14,165,233,.3)', 'rgba(6,182,212,.25)', 'rgba(20,184,166,.25)'], // software: sky / cyan / teal
+        ['rgba(16,185,129,.3)', 'rgba(20,184,166,.25)', 'rgba(139,92,246,.25)'], // partnership: emerald / teal / violet
+      ];
+
+      const slideEls = [...document.querySelectorAll('.hero-slide')];
+      const dotEls = [...document.querySelectorAll('.hero-dot')];
+      const iconEls = [...document.querySelectorAll('.hero-icon')];
+      const iconSvgEls = [...document.querySelectorAll('.hero-icon-svg')];
+      const iconsLayer = document.getElementById('heroIconsLayer');
+      const blobEls = [...document.querySelectorAll('.hero-blob')];
+      const section = document.getElementById('heroSection');
+      let current = 0;
+
+      function render() {
+        slideEls.forEach((el, i) => el.classList.toggle('active', i === current));
+        dotEls.forEach((el, i) => el.classList.toggle('active', i === current));
+
+        // Swap in this slide's icon set and restart its fade-in animation.
+        iconSvgEls.forEach((svg, i) => { svg.innerHTML = slideIconSets[current][i]; });
+        iconsLayer.style.animation = 'none';
+        iconsLayer.offsetHeight; // force reflow
+        iconsLayer.style.animation = '';
+
+        // Crossfade the ambient blobs to this slide's color theme.
+        blobEls.forEach((el, i) => { el.style.backgroundColor = slideThemes[current][i]; });
+      }
+
+      function goTo(i) {
+        current = (i + slideEls.length) % slideEls.length;
+        render();
+      }
+
+      document.getElementById('heroPrev').addEventListener('click', () => goTo(current - 1));
+      document.getElementById('heroNext').addEventListener('click', () => goTo(current + 1));
+      dotEls.forEach((el, i) => el.addEventListener('click', () => goTo(i)));
+
+      // Note: the slide auto-advance timer (below) keeps running regardless
+      // of hover — only the icon parallax reacts to the mouse.
+      section.addEventListener('mouseleave', () => {
+        iconEls.forEach((el) => { el.style.transform = 'translate(0px, 0px)'; });
+      });
+      section.addEventListener('mousemove', (e) => {
+        const rect = section.getBoundingClientRect();
+        const dx = (e.clientX - (rect.left + rect.width / 2)) / rect.width;
+        const dy = (e.clientY - (rect.top + rect.height / 2)) / rect.height;
+        iconEls.forEach((el) => {
+          const depth = parseFloat(el.dataset.depth);
+          el.style.transform = `translate(${dx * depth}px, ${dy * depth}px)`;
+        });
+      });
+
+      setInterval(() => {
+        goTo(current + 1);
+      }, 7000);
+
+      render();
+    })();
+
+    (function () {
+      // While still parked at the very top of the page (inside the
+      // full-height hero), a single downward scroll/wheel notch carries
+      // the page all the way to the Services section instead of just
+      // nudging it a little. Once past the hero, scrolling behaves
+      // completely normally.
+      const NAVBAR_OFFSET_PX = 75;
+      const servicesSection = document.getElementById('svcSection');
+      let isSnapping = false;
+
+      window.addEventListener('wheel', (e) => {
+        if (isSnapping) return;
+        if (window.scrollY > 40) return;
+        if (e.deltaY <= 0) return;
+        if (!servicesSection) return;
+
+        e.preventDefault();
+        isSnapping = true;
+        const top = servicesSection.getBoundingClientRect().top + window.scrollY - NAVBAR_OFFSET_PX;
+        window.scrollTo({ top, behavior: 'smooth' });
+        window.setTimeout(() => { isSnapping = false; }, 900);
+      }, { passive: false });
+    })();
+
+    (function () {
+      const panelData = [
+        {
+          icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>',
+          title: 'Web & App Development',
+          description: 'We design and build fast, accessible products on modern frameworks — engineered to scale with you from day one.',
+          highlights: ['React & Next.js', 'Performance-first', 'SEO-ready'],
+        },
+        {
+          icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><path d="M2 2l7.586 7.586"/><circle cx="11" cy="11" r="2"/></svg>',
+          title: 'UI/UX Design',
+          description: 'Every screen is designed around real user behavior — intuitive flows, on-brand visuals, and interfaces people enjoy using.',
+          highlights: ['User research', 'Design systems', 'Prototyping'],
+        },
+        {
+          icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>',
+          title: 'Custom Software',
+          description: "Off-the-shelf tools don't always fit. We engineer tailored solutions built around how your business actually works.",
+          highlights: ['Tailored builds', 'Scalable architecture', 'Clean handoff'],
+        },
+        {
+          icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg>',
+          title: 'Cloud & DevOps',
+          description: 'Reliable infrastructure and automated pipelines mean your product ships faster and stays up when it matters.',
+          highlights: ['CI/CD pipelines', 'Cloud architecture', '24/7 monitoring'],
+        },
+        {
+          icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>',
+          title: 'Digital Strategy',
+          description: 'We turn ambiguous ideas into a concrete roadmap — so every sprint moves you closer to a product people want.',
+          highlights: ['Product roadmaps', 'Tech consulting', 'Market fit'],
+        },
+        {
+          icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>',
+          title: 'Ongoing Support',
+          description: 'Launch day is day one. We stay on as a partner — maintaining, monitoring, and improving your product long after.',
+          highlights: ['Proactive maintenance', 'Fast response', 'Continuous iteration'],
+        },
+      ];
+
+      const tabs = [...document.querySelectorAll('.svc-tab')];
+      const panel = document.getElementById('svcPanel');
+      const layout = document.getElementById('svcLayout');
+      let active = 0;
+      let hovering = false;
+
+      function renderPanel() {
+        const d = panelData[active];
+        panel.innerHTML = `
+          <div class="svc-panel-icon">${d.icon}</div>
+          <h3>${d.title}</h3>
+          <p>${d.description}</p>
+          <div class="svc-chips">${d.highlights.map((h) => `<span class="svc-chip">${h}</span>`).join('')}</div>
+          <a href="#" class="svc-cta"><span>Explore This Service</span><span class="svc-cta-arrow">→</span></a>
+        `;
+        // Restart the fade/pop-in animations for the new content.
+        panel.style.animation = 'none';
+        panel.offsetHeight; // force reflow
+        panel.style.animation = '';
+      }
+
+      function render() {
+        tabs.forEach((el, i) => el.classList.toggle('active', i === active));
+        // Restart each active tab's progress-ring fill animation.
+        tabs.forEach((el) => {
+          const ring = el.querySelector('.svc-ring-progress');
+          ring.style.animation = 'none';
+          ring.offsetHeight; // force reflow
+          ring.style.animation = '';
+        });
+        renderPanel();
+      }
+
+      function activate(i) {
+        active = i;
+        render();
+      }
+
+      tabs.forEach((el, i) => {
+        el.addEventListener('mouseenter', () => activate(i));
+        el.addEventListener('focus', () => activate(i));
+      });
+
+      layout.addEventListener('mouseenter', () => { hovering = true; });
+      layout.addEventListener('mouseleave', () => { hovering = false; });
+
+      setInterval(() => {
+        if (!hovering) activate((active + 1) % tabs.length);
+      }, 4000);
+
+      render();
+    })();
+  </script>
+</body>
+</html>

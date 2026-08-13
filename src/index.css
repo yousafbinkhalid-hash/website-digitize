@@ -1,0 +1,29 @@
+/* Professional-but-catchy type pair:
+   - Poppins (geometric, bold) for the logo and headings
+   - Inter (clean, highly legible) for nav links, body copy and buttons */
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --ink-900: #0b1120;
+  --ink-700: #164e63;
+  --accent-emerald: #10b981;
+  --accent-teal: #14b8a6;
+  --accent-sky: #0ea5e9;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+  background: #faf9fc;
+  color: #1f1330;
+}
